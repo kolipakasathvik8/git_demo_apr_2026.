@@ -1,0 +1,55 @@
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      routes:
+        - id: user-ms-read
+          uri: lb://user-ms-read
+          predicates:
+            - Path=/api/users/get/**
+          filters:
+            - StripPrefix=2
+
+        - id: user-ms-write
+          uri: lb://user-ms-write
+          predicates:
+            - Path=/api/users/**
+          filters:
+            - StripPrefix=2
+
+        - id: product-ms
+          uri: lb://product-ms
+          predicates:
+            - Path=/api/products/**
+          filters:
+            - StripPrefix=2
+
+        - id: order-ms
+          uri: lb://order-ms
+          predicates:
+            - Path=/api/orders/**,/api/cart/**
+          filters:
+            - StripPrefix=2
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    register-with-eureka: true
+    fetch-registry: true
+  instance:
+    hostname: localhost
+    prefer-ip-address: true
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    health:
+      show-details: always
